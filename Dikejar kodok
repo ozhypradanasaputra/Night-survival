@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Night Survival: Dikejar Kodok 🐸</title>
+    <style>
+        body {
+            background-color: #0a0a0a; /* Suasana malam */
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 20px;
+        }
+        canvas {
+            background-color: #1a2a1a; /* Rumput gelap */
+            border: 3px solid #333;
+            box-shadow: 0px 0px 20px rgba(0, 255, 0, 0.1);
+        }
+        #gameOver {
+            display: none;
+            color: #ff4444;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Night Survival 🔦</h2>
+    <p>Gunakan tombol panah (⬆️⬇️⬅️➡️) atau W A S D untuk lari dari kejaran Kodok Raksasa!</p>
+    <p>Waktu Bertahan: <span id="score">0</span> detik</p>
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+    <div id="gameOver">GAME OVER! Kamu dimakan kodok. <br><button onclick="location.reload()" style="padding:10px; margin-top:10px; cursor:pointer;">Main Lagi</button></div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreElement = document.getElementById("score");
+        const gameOverScreen = document.getElementById("gameOver");
+
+        let score = 0;
+        let isGameOver = false;
+
+        // Karakter Player
+        const player = { x: 300, y: 200, size: 20, speed: 5, color: "#00ffff" };
+        
+        // Karakter Kodok (Musuh)
+        const frog = { x: 50, y: 50, size: 30, speed: 2 };
+
+        // Input Keyboard
+        const keys = {};
+        window.addEventListener("keydown", (e) => keys[e.key] = true);
+        window.addEventListener("keyup", (e) => keys[e.key] = false);
+
+        function drawPlayer() {
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Efek senter sederhana
+            ctx.fillStyle = "rgba(255, 255, 200, 0.2)";
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size * 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawFrog() {
+            ctx.font = "35px Arial";
+            ctx.fillText("🐸", frog.x - 18, frog.y + 12);
+        }
+
+        function update() {
+            if (isGameOver) return;
+
+            // Pergerakan Player
+            if ((keys["ArrowUp"] || keys["w"]) && player.y > player.size) player.y -= player.speed;
+            if ((keys["ArrowDown"] || keys["s"]) && player.y < canvas.height - player.size) player.y += player.speed;
+            if ((keys["ArrowLeft"] || keys["a"]) && player.x > player.size) player.x -= player.speed;
+            if ((keys["ArrowRight"] || keys["d"]) && player.x < canvas.width - player.size) player.x += player.speed;
+
+            // Pergerakan Kodok mengejar Player (AI sederhana)
+            if (frog.x < player.x) frog.x += frog.speed;
+            if (frog.x > player.x) frog.x -= frog.speed;
+            if (frog.y < player.y) frog.y += frog.speed;
+            if (frog.y > player.y) frog.y -= frog.speed;
+
+            // Cek Tabrakan (Hitbox)
+            const dx = player.x - frog.x;
+            const dy = player.y - frog.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < player.size + frog.size / 2) {
+                isGameOver = true;
+                gameOverScreen.style.display = "block";
+            }
+
+            // Bersihkan frame sebelumnya dan gambar ulang
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawPlayer();
+            drawFrog();
+
+            requestAnimationFrame(update);
+        }
+
+        // Timer Skor
+        setInterval(() => {
+            if (!isGameOver) {
+                score++;
+                scoreElement.innerText = score;
+                // Kodok makin cepat tiap 10 detik
+                if (score % 10 === 0) frog.speed += 0.5; 
+            }
+        }, 1000);
+
+        update();
+    </script>
+</body>
+</html>
+
+
+
